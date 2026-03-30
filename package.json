@@ -1,0 +1,27 @@
+{
+  "name": "eclipse-dev-doctor",
+  "version": "0.1.0",
+  "description": "Small Eclipse-specific developer diagnostics CLI using Solana-style RPC",
+  "license": "MIT",
+  "bin": {
+    "eclipse-doctor": "./bin/eclipse-doctor.js"
+  },
+  "scripts": {
+    "start": "node bin/eclipse-doctor.js",
+    "test": "node bin/eclipse-doctor.js --help"
+  },
+  "keywords": [
+    "eclipse",
+    "solana",
+    "svm",
+    "rpc",
+    "cli",
+    "doctor"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4"
+  }
+}

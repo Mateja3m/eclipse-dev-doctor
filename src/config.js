@@ -4,6 +4,10 @@ const NETWORKS = {
   devnet2: "https://staging-rpc.dev2.eclipsenetwork.xyz",
 };
 
+const DOCS = {
+  depositGuidance: "https://docs.eclipse.xyz/readme/bridge-assets-for-gas-and-transactions",
+};
+
 function resolveNetwork(flags) {
   const network = flags.network || null;
   const rpc = flags.rpc || null;
@@ -47,6 +51,7 @@ function resolveNetwork(flags) {
 }
 
 module.exports = {
+  DOCS,
   NETWORKS,
   resolveNetwork,
 };

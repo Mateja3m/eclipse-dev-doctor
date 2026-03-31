@@ -8,6 +8,8 @@ It checks:
 - wallet public key validity
 - native ETH balance on Eclipse
 - optional transaction status
+- explorer jump-links for easier debugging
+- zero-balance deposit guidance links
 
 It is Eclipse-specific:
 - uses Eclipse RPC presets
@@ -18,6 +20,7 @@ It is not:
 - a generic Solana tool
 - a multi-chain framework
 - a full transaction debugger
+- a bridge or deposit automation tool
 
 ## Install
 
@@ -106,6 +109,7 @@ node bin/eclipse-doctor.js balance --network mainnet --address GNb567tgrP7rFp5uV
 Expected:
 - address is valid
 - native ETH balance is shown
+- if balance is zero, deposit guidance is shown
 
 4. Test full onboarding check:
 
@@ -115,6 +119,7 @@ node bin/eclipse-doctor.js check --network mainnet --address GNb567tgrP7rFp5uVdP
 
 Expected:
 - `[NETWORK]`, `[RPC]`, `[WALLET]`, `[BALANCE]`
+- `[RESOURCES]` with explorer links when available
 - onboarding summary is shown
 
 5. Test transaction lookup:
@@ -126,6 +131,7 @@ node bin/eclipse-doctor.js tx --network mainnet --signature 5EuvJj8HtUWksRqQcQ2D
 Expected:
 - tx status is shown
 - status may be `confirmed`, `failed`, `found`, or `unavailable`
+- explorer link is shown
 
 6. Test JSON output:
 
@@ -187,6 +193,8 @@ node bin/eclipse-doctor.js tx --rpc <url> --signature <txSignature>
 - Eclipse uses native ETH with 9 decimals in this tool
 - RPC access is Solana-style
 - public mainnet RPCs may be rate-limited
+- `check`, `balance`, and `tx` include explorer jump-links when available
+- zero-balance results include Eclipse-specific deposit guidance
 
 ## Limitations
 

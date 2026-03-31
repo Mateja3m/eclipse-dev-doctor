@@ -1,10 +1,16 @@
 const { createConnection } = require("./rpc");
-const { resolveNetwork, NETWORKS } = require("./config");
+const { resolveNetwork, NETWORKS, DOCS } = require("./config");
 const { fetchRpcHealth } = require("./checks/rpc-health");
 const { validateWalletAddress } = require("./checks/wallet");
 const { fetchBalance } = require("./checks/balance");
 const { fetchTxStatus } = require("./checks/tx-status");
 const { createSection, printResult, summarizeStatuses } = require("./utils/output");
+const {
+  compactResources,
+  createAddressExplorerResource,
+  createDepositGuidanceResources,
+  createTxExplorerResource,
+} = require("./utils/resources");
 
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
@@ -172,6 +178,11 @@ async function runCheck(flags) {
   ];
 
   const summaryStatus = summarizeStatuses(statuses);
+  const resources = compactResources([
+    createAddressExplorerResource(wallet.address, network.network),
+    ...(balance.zeroBalance ? createDepositGuidanceResources() : []),
+  ]);
+
   return {
     ok: true,
     command: "check",
@@ -185,6 +196,7 @@ async function runCheck(flags) {
     network: network.network,
     rpc: network.rpc,
     address: wallet.address,
+    resources,
     checks: {
       rpcConnectivity: { status: "pass" },
       latency: { status: rpcHealth.latencyStatus, responseTimeMs: rpcHealth.responseTimeMs },
@@ -215,7 +227,14 @@ async function runCheck(flags) {
         balance.zeroBalance
           ? `No native ETH detected on Eclipse; this may block transactions.`
           : `Native ETH detected on Eclipse.`,
+        balance.zeroBalance
+          ? `You may need to fund this account via an Eclipse-supported deposit or bridge flow.`
+          : null,
+        balance.zeroBalance
+          ? `Deposit guidance: ${DOCS.depositGuidance}`
+          : null,
       ]),
+      createSection("RESOURCES", resources.map(formatResourceLine)),
     ],
   };
 }
@@ -301,6 +320,11 @@ async function runBalance(flags) {
     });
   }
 
+  const resources = compactResources([
+    createAddressExplorerResource(wallet.address, network.network),
+    ...(balance.zeroBalance ? createDepositGuidanceResources() : []),
+  ]);
+
   return {
     ok: true,
     command: "balance",
@@ -311,6 +335,7 @@ async function runBalance(flags) {
     network: network.network,
     rpc: network.rpc,
     address: wallet.address,
+    resources,
     lamports: balance.lamports,
     eclipseEth: balance.eth,
     zeroBalance: balance.zeroBalance,
@@ -327,7 +352,14 @@ async function runBalance(flags) {
         balance.zeroBalance
           ? `No native ETH detected on Eclipse; this may block transactions.`
           : `Native ETH detected on Eclipse.`,
+        balance.zeroBalance
+          ? `You may need to fund this account via an Eclipse-supported deposit or bridge flow.`
+          : null,
+        balance.zeroBalance
+          ? `Deposit guidance: ${DOCS.depositGuidance}`
+          : null,
       ]),
+      createSection("RESOURCES", resources.map(formatResourceLine)),
     ],
   };
 }
@@ -355,6 +387,10 @@ async function runTx(flags) {
 
   const txStatus =
     tx.state === "failed" ? "fail" : tx.state === "confirmed" ? "pass" : "warn";
+  const resources = compactResources([
+    createTxExplorerResource(tx.signature, network.network),
+  ]);
+
   return {
     ok: true,
     command: "tx",
@@ -368,6 +404,7 @@ async function runTx(flags) {
     confirmationStatus: tx.confirmationStatus,
     slot: tx.slot,
     error: tx.err,
+    resources,
     sections: [
       createSection("NETWORK", [
         `Target: ${network.network}`,
@@ -379,6 +416,7 @@ async function runTx(flags) {
         tx.slot ? `Slot: ${tx.slot}` : null,
         tx.err ? `Error: ${JSON.stringify(tx.err)}` : null,
       ]),
+      createSection("RESOURCES", resources.map(formatResourceLine)),
     ],
   };
 }
@@ -433,6 +471,10 @@ function sectionForFailure(details) {
   }
 
   return "ERROR";
+}
+
+function formatResourceLine(resource) {
+  return `${resource.label}: ${resource.url}`;
 }
 
 module.exports = {
